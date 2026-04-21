@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  handle      String    @unique
+  name        String
+  description String    @db.Text
+  price       Float
+  compareAtPrice Float?
+  images      Json      // Array of image URLs
+  variants    Variant[]
+  reviews     Review[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Variant {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  name      String   // e.g., Chrome, Black, Brushed Nickel
+  sku       String?  @unique
+  price     Float?   // Override product price if needed
+  stock     Int      @default(0)
+  image     String?  // Specific image for this variant
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  rating    Int
+  author    String
+  title     String?
+  content   String   @db.Text
+  images    Json?    // Array of review image URLs
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  email     String
+  name      String?
+  zipCode   String?
+  type      String   // e.g., "WATER_REPORT", "NEWSLETTER"
+  createdAt DateTime @default(now())
+}
